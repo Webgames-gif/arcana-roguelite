@@ -66,7 +66,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Top HUD -->
-  <header class="brass-panel px-3 py-2 flex items-center justify-between gap-2 sticky top-0 z-30">
+  <header class="brass-panel px-3 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0">
     <div class="flex items-center gap-2 min-w-0">
       <span class="text-lg shrink-0">👑</span>
       <div class="truncate hidden sm:block">
@@ -98,7 +98,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full max-w-6xl mx-auto p-2 sm:p-4 flex flex-col gap-3">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-2 py-1.5 sm:px-4 sm:py-2 flex flex-col gap-2">
 
     <!-- Screen 1: Title & Commander Select -->
     <section id="screen-select" class="flex flex-col gap-4 my-auto py-2">
@@ -132,9 +132,9 @@
     </section>
 
     <!-- Screen 2: Active Game (Arena + Formation + Controls) -->
-    <section id="screen-game" class="hidden flex-col gap-3">
+    <section id="screen-game" class="hidden flex-col gap-2">
       <!-- Top Bar: Commander + Wave Banner + Synergies -->
-      <div class="brass-panel rounded-xl p-2.5 flex flex-col gap-2 text-xs">
+      <div class="brass-panel rounded-xl px-2.5 py-1.5 flex flex-col gap-1.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="arena-commander-badge" class="flex items-center gap-2">
             <img id="arena-cmd-img" src="" alt="지휘관" class="w-8 h-8 rounded-lg object-cover border border-amber-400/60" />
@@ -154,7 +154,7 @@
       </div>
 
       <!-- Battle Arena Canvas -->
-      <div class="brass-panel rounded-2xl overflow-hidden relative aspect-[16/9] max-h-[380px] w-full">
+      <div class="brass-panel rounded-2xl overflow-hidden relative aspect-[16/9] max-h-[340px] w-full">
         <canvas id="battle-canvas"></canvas>
 
         <!-- Bottom Tactical Command Bar (Visible in Battle) -->
@@ -1748,21 +1748,22 @@
   function drawRosterPanels(w, h) {
     const enemies = battleEntities.filter(e => e.side === 'enemy');
     const players = battleEntities.filter(e => e.side === 'player');
-    const padX = w * 0.03;
-    const panelW = w * 0.44;
-    const panelY = 20;
-    const panelH = 66;
+    const uiS = Math.max(0.72, Math.min(1.35, h / 320));
+    const padX = w * 0.025;
+    const panelW = w * 0.45;
+    const panelY = Math.round(22 * uiS);
+    const panelH = Math.round(68 * uiS);
 
     const drawBox = (x, title, list) => {
       ctx2d.save();
-      ctx2d.fillStyle = 'rgba(54, 52, 20, 0.78)';
-      ctx2d.strokeStyle = '#b5943b';
-      ctx2d.lineWidth = 1.5;
+      ctx2d.fillStyle = 'rgba(48, 45, 18, 0.84)';
+      ctx2d.strokeStyle = '#c4a243';
+      ctx2d.lineWidth = Math.max(1.5, 1.5 * uiS);
       ctx2d.fillRect(x, panelY, panelW, panelH);
       ctx2d.strokeRect(x, panelY, panelW, panelH);
 
       // Header title above panel
-      ctx2d.font = 'bold 12px "Noto Sans KR", sans-serif';
+      ctx2d.font = `bold ${Math.round(12 * uiS)}px "Noto Sans KR", sans-serif`;
       ctx2d.textAlign = 'left';
       ctx2d.fillStyle = '#000';
       ctx2d.fillText(title, x + 5, panelY - 5);
@@ -1771,29 +1772,32 @@
 
       // Grid of blue HP bars (3 cols x 2 rows)
       const cols = 3;
-      const cellW = (panelW - 14) / cols;
+      const cellW = (panelW - 14 * uiS) / cols;
       list.slice(0, 6).forEach((u, idx) => {
         const col = idx % cols;
         const row = Math.floor(idx / cols);
-        const bx = x + 7 + col * cellW;
-        const by = panelY + 8 + row * 31;
-        const bw = cellW - 6;
+        const bx = x + 7 * uiS + col * cellW;
+        const by = panelY + 7 * uiS + row * (30 * uiS);
+        const bw = cellW - 6 * uiS;
+        const barH = Math.round(12 * uiS);
 
-        ctx2d.font = '10px "Noto Sans KR", sans-serif';
+        ctx2d.font = `600 ${Math.round(10 * uiS)}px "Noto Sans KR", sans-serif`;
         ctx2d.fillStyle = u.hp > 0 ? '#fde68a' : '#78716c';
-        ctx2d.fillText(u.name.slice(0, 6), bx, by + 8);
+        ctx2d.fillText(u.name.slice(0, 6), bx, by + 9 * uiS);
 
         ctx2d.fillStyle = '#09090b';
-        ctx2d.fillRect(bx, by + 11, bw, 11);
+        ctx2d.fillRect(bx, by + 12 * uiS, bw, barH);
         if (u.hp > 0) {
           ctx2d.fillStyle = '#2563eb';
-          ctx2d.fillRect(bx + 1, by + 12, (bw - 2) * Math.max(0, u.hp / u.maxHp), 9);
+          ctx2d.fillRect(bx + 1, by + 12 * uiS + 1, (bw - 2) * Math.max(0, u.hp / u.maxHp), barH - 2);
         }
-        ctx2d.font = 'bold 9px monospace';
+        ctx2d.font = `bold ${Math.round(9.5 * uiS)}px monospace`;
         ctx2d.textAlign = 'center';
+        ctx2d.textBaseline = 'middle';
         ctx2d.fillStyle = '#ffffff';
-        ctx2d.fillText(`${Math.max(0, Math.round(u.hp))}/${u.maxHp}`, bx + bw / 2, by + 19.5);
+        ctx2d.fillText(`${Math.max(0, Math.round(u.hp))}/${u.maxHp}`, bx + bw / 2, by + 12 * uiS + barH / 2 + 0.5);
         ctx2d.textAlign = 'left';
+        ctx2d.textBaseline = 'alphabetic';
       });
       ctx2d.restore();
     };
